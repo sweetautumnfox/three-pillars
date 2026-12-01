@@ -80,6 +80,10 @@ class BSyMPModel:
         lnA = _compute_ln_params(self.a)  # (N_o, N_s, 2, 2)
         lnB = _compute_ln_params(self.b)  # (N_s, N_s, 2, 2)
 
+        # The posterior from the previous step (s_{t-1}) is still in self.s;
+        # move it into s_prev before computing the transition message.
+        self.s_prev = self.s.copy()
+
         o_oh = _soft_onehot_vec(o_t)  # (N_o, 2)
         s_prev_oh = _soft_onehot_vec(self.s_prev)  # (N_s, 2)
 
@@ -97,7 +101,6 @@ class BSyMPModel:
 
         logit = contrib_A + contrib_B
 
-        self.s_prev = self.s.copy()
         self.s = sigmoid(logit)
         return self.s
 
